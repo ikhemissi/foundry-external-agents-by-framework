@@ -1,0 +1,22 @@
+[project]
+name = "foundry-external-agents-by-framework"
+version = "0.1.0"
+description = "The same agent built with Agent Framework, LangGraph and CrewAI, running on Azure Container Apps, traced and evaluated in Microsoft Foundry as external agents. Deployed with azd and Terraform."
+requires-python = ">=3.13"
+dependencies = [
+    "azure-identity>=1.27.0",
+    "python-dotenv>=1.2.1",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.1.0",
+    "ruff>=0.17.3",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"

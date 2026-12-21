@@ -1,0 +1,42 @@
+{
+  "composition": "sample",
+  "source": {
+    "commit": "66f4ee4b8cdc9437ac41916d46a38c27ad6b03bf",
+    "describe": "v0.3.0-168-g66f4ee4-dirty",
+    "dirty": true
+  },
+  "generated_at": "2026-12-21T12:50:40+00:00",
+  "blocks": [
+    "azure-root",
+    "monitoring",
+    "container-apps-environment",
+    "container-registry",
+    "key-vault",
+    "foundry"
+  ],
+  "modules": [
+    "monitoring",
+    "container-apps-environment",
+    "container-registry",
+    "key-vault",
+    "foundry-project"
+  ],
+  "answers": {
+    "project_name": "foundry-external-agents-by-framework",
+    "title": "External agents in Foundry, by framework",
+    "promise": "The same agent built with Agent Framework, LangGraph and CrewAI, running on Azure Container Apps, traced and evaluated in Microsoft Foundry as external agents. Deployed with azd and Terraform.",
+    "demo_runbook": false,
+    "azure_stack": false,
+    "litellm_gateway": false,
+    "apim_gateway": false,
+    "azure_base": true,
+    "azure_core": false,
+    "foundry": true,
+    "notes_mcp": false,
+    "chat_ui": false,
+    "foundry_agents": false,
+    "environment": "foundry-external-agents-by-framework",
+    "location": "swedencentral",
+    "author": "Iheb Khemissi"
+  }
+}

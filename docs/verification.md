@@ -19,6 +19,8 @@ Versions (2026-12-21): `microsoft-opentelemetry` 1.6.1, `agent-framework-core` 1
 | V00.4 | Only the deployer can call the agents | Ingress allow list with the deployer's address (`allowed_ip_ranges`) | configured 2026-12-21: one `Allow` rule, a /32; a call from another address is expected to be refused (not yet tested from another network) |
 | V00.5 | The model accepts the three agents' tool calls | First local calls of each agent | 2026-12-21: with function tools on Chat Completions, the model answered HTTP 400 until `reasoning_effort` was `none`; all three agents set it (D5) |
 | V00.6 | The model's throughput holds a run | Three agents at once at 50K tokens per minute | 2026-12-21: HTTP 429 after 15 turns; capacity raised to 150K (D6) and the agents run one after the other |
+| V00.7 | The conversation's ID goes on the spans of its turns only | `tests/test_conversation.py` (in-memory span exporter, `opentelemetry-sdk` 1.46.2), in CI | passed 2026-12-21: set inside `in_conversation`, absent outside and after it, a value already set kept |
+| V00.8 | The registration creates a version only for the agents not yet registered with their own name | `tests/test_register_external_agents.py` (fake project client, no Azure access), in CI | passed 2026-12-21: missing agent gives `None`; `main()` registers the others and prints "already registered" |
 
 ## 01 — Agent Framework agent, the distro's switch on
 

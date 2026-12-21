@@ -44,5 +44,14 @@ Everything here must be maintainable by human developers, whoever (or whatever) 
 If `.fast-start/pitfalls.md` exists (local only, git-ignored: never commit, copy or quote it), read it before changing
 infrastructure or services: it lists pitfalls known for this kind of project.
 
-- None recorded yet.
+- `gpt-6-luna` answers HTTP 400 to function tools on Chat Completions unless `reasoning_effort` is `none`: set it in
+  each framework (D5).
+- Agent Framework's MCP client needs `tenacity`, which `agent-framework-core` doesn't install; and the distro's
+  `[agent-framework]` extra pulls the whole `agent-framework` package, whose pins conflict with recent FastAPI: install
+  `microsoft-opentelemetry` without the extra.
+- Three agents at once exceeded 50K tokens per minute (HTTP 429): run the evaluation one agent at a time (D6).
+- `enable_sensitive_data` of the distro covers LangChain and Agent Framework only; the OpenAI instrumentation (CrewAI's
+  model calls) needs `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`.
+- Running an agent locally: without `APPLICATIONINSIGHTS_CONNECTION_STRING` the spans go to the console; the errors
+  about `169.254.169.254` are the distro looking for Azure VM metadata on a laptop.
 Add a pitfall here every time something bites you, in one line: the symptom, then what to do.

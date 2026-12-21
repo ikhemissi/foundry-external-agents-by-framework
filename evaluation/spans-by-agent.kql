@@ -1,0 +1,24 @@
+// GenAI spans of the three agents in Application Insights, by agent and operation, over one run of
+// evaluation/run_questions.py: how many spans, and how many carry the attributes Foundry and the evaluations use.
+// Replace the two times with the run's start and end (UTC).
+let run_start = datetime(RUN_START);
+let run_end = datetime(RUN_END) + 5m;
+dependencies
+| where timestamp between (run_start .. run_end)
+| extend operation = tostring(customDimensions["gen_ai.operation.name"])
+| where isnotempty(operation)
+| extend agent = cloud_RoleName,
+    agent_id = tostring(customDimensions["gen_ai.agent.id"]),
+    conversation_id = tostring(customDimensions["gen_ai.conversation.id"]),
+    input_messages = tostring(customDimensions["gen_ai.input.messages"]),
+    output_messages = tostring(customDimensions["gen_ai.output.messages"]),
+    tool_arguments = tostring(customDimensions["gen_ai.tool.call.arguments"]),
+    input_tokens = toint(customDimensions["gen_ai.usage.input_tokens"])
+| summarize spans = count(),
+    with_agent_id = countif(isnotempty(agent_id)),
+    with_conversation = countif(isnotempty(conversation_id)),
+    with_messages = countif(isnotempty(input_messages) and isnotempty(output_messages)),
+    with_tool_arguments = countif(isnotempty(tool_arguments)),
+    input_tokens = sum(input_tokens)
+    by agent, operation
+| order by agent asc, operation asc

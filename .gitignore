@@ -11,3 +11,6 @@ __pycache__/
 *.pfx
 # Local files from fast-start, never committed
 .fast-start/
+
+# Local runs of evaluation/run_questions.py
+evaluation/results-*.jsonl

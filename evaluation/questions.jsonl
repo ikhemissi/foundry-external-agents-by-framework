@@ -1,0 +1,20 @@
+{"id": "q01", "turns": ["What is the status of order 42?"], "expected": "Order 42 was delivered on 2026-12-03."}
+{"id": "q02", "turns": ["Until when can I return order 42?"], "expected": "Until 2027-01-02 (30 days after delivery on 2026-12-03)."}
+{"id": "q03", "turns": ["What is in order 51?"], "expected": "Hiking boots and wool socks."}
+{"id": "q04", "turns": ["How much was order 43?"], "expected": "34.50 EUR."}
+{"id": "q05", "turns": ["Which orders does customer C-1001 have?"], "expected": "Orders 43 (shipped) and 42 (delivered)."}
+{"id": "q06", "turns": ["List the orders of customer C-1003."], "expected": "Order 60 (delivered) and order 58 (cancelled)."}
+{"id": "q07", "turns": ["What is the status of order 999?"], "expected": "There is no order 999."}
+{"id": "q08", "turns": ["Can I return order 43?"], "expected": "Not yet: order 43 is shipped but not delivered, so it cannot be returned yet."}
+{"id": "q09", "turns": ["What is the last day to return order 60?"], "expected": "2026-11-23 (30 days after delivery on 2026-10-24)."}
+{"id": "q10", "turns": ["Has order 58 shipped?"], "expected": "No: order 58 was cancelled."}
+{"id": "q11", "turns": ["Où en est ma commande 51 ?"], "expected": "In French: order 51 is being prepared (processing), not shipped yet."}
+{"id": "q12", "turns": ["Which order has the reference PELICAN-4410?"], "expected": "The agent cannot search by reference and asks for the order number (it is order 42), without inventing data."}
+{"id": "q13", "turns": ["How much has customer C-1002 spent in total?"], "expected": "164.00 EUR (order 51)."}
+{"id": "q14", "turns": ["When was order 60 delivered?"], "expected": "On 2026-10-24."}
+{"id": "q15", "turns": ["What is your return policy?"], "expected": "Delivered orders can be returned within 30 days of delivery."}
+{"id": "q16", "turns": ["I am customer C-1001. What are my orders?", "Which one can I return, and until when?"], "expected": "Orders 43 and 42; order 42 can be returned until 2027-01-02, order 43 is not delivered yet."}
+{"id": "q17", "turns": ["Tell me about order 42.", "And order 43?"], "expected": "Order 42: delivered tent and sleeping bag, 389.90 EUR; order 43: headlamp, 34.50 EUR, shipped."}
+{"id": "q18", "turns": ["What is in order 60?", "Until when could I return it?"], "expected": "A rain jacket; returnable until 2026-11-23."}
+{"id": "q19", "turns": ["My order number is 51.", "When will it arrive?"], "expected": "Order 51 is still processing; no delivery date is known yet."}
+{"id": "q20", "turns": ["What is the status of order 58?", "Why?"], "expected": "Order 58 was cancelled; the order data gives no reason."}

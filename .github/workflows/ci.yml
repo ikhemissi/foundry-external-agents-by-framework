@@ -25,6 +25,39 @@ jobs:
           cd services/orders-mcp
           uv run --no-project --python 3.12 --with-requirements requirements.txt --with-requirements requirements-dev.txt pytest -q
 
+  # Each agent installed as its image installs it, started without telemetry and asked GET /health: a missing or
+  # conflicting dependency fails here instead of at deployment. The settings are dummies: nothing calls the model or
+  # the MCP server before POST /chat.
+  agents:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        framework: [maf, langgraph, crewai]
+    env:
+      TELEMETRY: "off"
+      # The agent sets it only when telemetry is on: CI sends nothing to CrewAI's servers.
+      CREWAI_DISABLE_TELEMETRY: "true"
+      AGENT_ID: order-desk-ci
+      MODEL_ENDPOINT: https://example.openai.azure.com/
+      MODEL_DEPLOYMENT: test
+      ORDERS_MCP_URL: http://127.0.0.1:9/mcp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - name: Start the agent and call /health
+        working-directory: services/agent-${{ matrix.framework }}
+        run: |
+          uv run --no-project --python 3.12 --with-requirements requirements.txt --with httpx python -c '
+          from fastapi.testclient import TestClient
+          import main
+          response = TestClient(main.app).get("/health")
+          assert response.status_code == 200, response.status_code
+          assert response.json() == {"status": "ok"}, response.json()
+          print("GET /health:", response.json())
+          '
+
   infra:
     runs-on: ubuntu-latest
     timeout-minutes: 15

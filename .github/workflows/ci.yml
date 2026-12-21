@@ -19,6 +19,11 @@ jobs:
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
       - name: Lint and format
         run: uvx ruff check . && uvx ruff format --check .
+      - name: Tests
+        run: |
+          uv run pytest -q tests
+          cd services/orders-mcp
+          uv run --no-project --python 3.12 --with-requirements requirements.txt --with-requirements requirements-dev.txt pytest -q
 
   infra:
     runs-on: ubuntu-latest

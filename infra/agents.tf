@@ -44,6 +44,8 @@ module "orders_mcp" {
   container_apps_environment_id = module.container_apps_environment.id
   registry_server               = module.container_registry.login_server
   registry_pull_identity_id     = module.container_registry.pull_identity_id
+
+  env = { OTEL_SERVICE_NAME = "orders-mcp" }
 }
 
 module "agent" {
@@ -69,6 +71,7 @@ module "agent" {
 
   env = {
     AGENT_ID                = each.value
+    OTEL_SERVICE_NAME       = each.value
     MODEL_ENDPOINT          = module.foundry.openai_endpoint
     MODEL_DEPLOYMENT        = module.foundry.model_deployment_name
     ORDERS_MCP_URL          = "${module.orders_mcp.url}/mcp"

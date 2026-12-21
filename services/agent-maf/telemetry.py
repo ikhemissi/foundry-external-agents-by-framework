@@ -13,7 +13,10 @@ CAPTURE_MESSAGE_CONTENT = os.environ.get("CAPTURE_MESSAGE_CONTENT", "true").lowe
 
 
 def configure() -> None:
-    """Without a connection string (on a laptop), spans go to the console instead of Application Insights."""
+    """Without a connection string (on a laptop), spans go to the console instead of Application Insights.
+    TELEMETRY=off: no tracing at all (experiment 06 measures the overhead)."""
+    if os.environ.get("TELEMETRY") == "off":
+        return
     connection_string = os.environ.get("APPLICATIONINSIGHTS_CONNECTION_STRING")
     exporter = {
         "enable_azure_monitor": True,

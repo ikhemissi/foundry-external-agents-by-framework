@@ -36,15 +36,17 @@ Versions (2026-12-21): `microsoft-opentelemetry` 1.6.1, `agent-framework-core` 1
 | V02.2 | Model and tool calls appear | Same query | 50 `chat` spans with messages and token counts; 25 `execute_tool` spans with arguments |
 | V02.3 | Lines of telemetry code | `services/agent-langgraph/telemetry.py` | 23 code lines, the same setup as 01 with `agent_id` and `agent_name` in the `langchain` options |
 
-## 03 — CrewAI agent (in progress)
+## 03 — CrewAI agent
 
 | # | Check | How | Result |
 |---|---|---|---|
 | V03.1 | The distro instruments CrewAI | Its supported list (`_SUPPORTED_INSTRUMENTED_LIBRARIES`, 1.6.1) | no: `langchain`, `openai`, `openai_agents`, `semantic_kernel`, `agent_framework` |
 | V03.2 | Each turn is an `invoke_agent` span with the agent ID | `spans-by-agent.kql` | 25 of 25 turns, from the span opened in `telemetry.invoke_agent_span` |
-| V03.3 | Model calls appear | Same query | 55 `chat` spans (the distro's OpenAI instrumentation) with token counts, **without messages**: `enable_sensitive_data` applies to LangChain and Agent Framework only; to do |
-| V03.4 | Tool calls appear | Same query | **no `execute_tool` spans yet**; to do, then OpenInference as a comparison (D7) |
-| V03.5 | Lines of telemetry code | `services/agent-crewai/telemetry.py` | 44 code lines: the setup of 01 plus 21 for the `invoke_agent` span |
+| V03.3 | Model calls appear | Same query | 55 `chat` spans (the distro's OpenAI instrumentation) with token counts; their message content arrives as log events (`gen_ai.user.message`, `gen_ai.choice`), not as span attributes. The turn's input and output are on the `invoke_agent` span. |
+| V03.4 | Tool calls appear | CrewAI's tool hooks (`telemetry.trace_tool_calls`), local run | 2026-12-21: one `execute_tool` span per call, under `invoke_agent`, with arguments and result. CrewAI names MCP tools after the server's URL (`mcp_<host>_<port>_mcp_get_order`). Deployed run: see V03.6. |
+| V03.5 | Lines of telemetry code | `services/agent-crewai/telemetry.py` | about 70 code lines: the setup of 01, the `invoke_agent` span and the tool spans |
+| V03.6 | Deployed run with tool spans | `spans-by-agent.kql` | pending (deployed 2026-12-21; count from the 20:06 UTC run) |
+| V03.7 | What OpenInference adds (comparison, D7) | `evaluation/compare_openinference.py`, `openinference-instrumentation-crewai` 1.1.34, 2 turns | 2026-12-21: a `TOOL` span per tool call (`<tool>.run`, attributes `input.value`, `output.value`, no `gen_ai.*`); no agent span and no model-call span for a single `Agent.kickoff` with CrewAI's OpenAI provider. On its own it gives Foundry nothing to match by agent ID. |
 
 ## 04 — Registration and trace matching
 
@@ -60,7 +62,10 @@ Versions (2026-12-21): `microsoft-opentelemetry` 1.6.1, `agent-framework-core` 1
 
 | # | Check | How | Result |
 |---|---|---|---|
-| V05 | Trace-based evaluation per agent, three runs | Foundry trace evaluation over each agent's traces | pending |
+| V05.1 | Trace-based evaluation per agent, three runs (baseline) | `evaluation/evaluate_traces.py` by trace IDs, judge `gpt-6-luna`, 25 turns per run, 2026-12-21 19:30–19:38 UTC | passed per run, three runs: intent_resolution Agent Framework 24/25, 25/25, 24/25; LangGraph 24, 25, 25; CrewAI 25, 25, 24. task_adherence Agent Framework 0, 0, 1; LangGraph 0, 0, 0; CrewAI 2, 1, 2 of 25. tool_call_accuracy Agent Framework 18/22, 18/22, 17/22; LangGraph 18/24, 16/23, 17/22; CrewAI 19/24 each (other items skipped or errored) |
+| V05.2 | What the `invoke_agent` span carries for the evaluation | Its `gen_ai.input.messages` and `gen_ai.output.messages`, one turn per framework | Agent Framework: tool calls and results (`tool_call_response`) in the output; LangGraph: the turn's tool call and result in the input, the answer in the output; CrewAI (before V05.3): the answer only |
+| V05.3 | Whether tool calls in the span change task adherence | CrewAI with its tool calls and results in the `invoke_agent` output, result parts typed `tool_call_response` (OpenTelemetry) then `tool_result` (Learn's mapping), one run each, 2026-12-21 20:06–20:10 UTC | no change: task_adherence 2/25 both times; the judge's reasons say it sees no tool results ("no tool interactions… support that date"). Same traces with task_adherence mapped to query, response and tool definitions only (no `tool_calls`): 1/25. Cause not found yet. |
+| V05.4 | Multi-turn evaluation by conversation ID | Conversation evaluation | pending |
 | V06.1 | Latency per turn, telemetry on (client side, run 1) | `evaluation/run_questions.py`, 25 turns each | median / p90 / max: Agent Framework 1,521 / 1,968 / 2,765 ms; LangGraph 1,718 / 2,501 / 2,770 ms; CrewAI 2,418 / 4,037 / 7,093 ms |
 | V06.2 | Latency with telemetry off | Same run without a connection string | pending |
 | V07 | What reaches Application Insights with capture on and off | `CAPTURE_MESSAGE_CONTENT` | pending |

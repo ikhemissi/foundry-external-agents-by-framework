@@ -1,0 +1,9 @@
+agent-framework-core==1.29.0
+agent-framework-openai==1.19.1
+mcp==2.4.0
+# Agent Framework's MCP client needs it and doesn't install it (agent-framework-core 1.29.0).
+tenacity==9.2.1
+microsoft-opentelemetry==1.6.1
+azure-identity==1.27.1
+fastapi==0.168.3
+uvicorn==0.58.0

@@ -17,6 +17,7 @@
   "modules": [
     "monitoring",
     "container-apps-environment",
+    "container-app",
     "container-registry",
     "key-vault",
     "foundry-project"

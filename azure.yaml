@@ -2,10 +2,34 @@
 name: foundry-external-agents-by-framework
 
 # One Terraform root (infra/): each file is one part of the architecture, built from the modules in infra/modules;
-# connections.tf wires the optional parts together. Put the project's own resources in a new file of infra/.
+# the sample's own resources are in infra/agents.tf.
 infra:
   provider: terraform
   path: infra
+
+# The orders MCP server and the same agent in three frameworks (infra/agents.tf). Images are built in the registry
+# (remote build): no local Docker needed to deploy.
+services:
+  orders-mcp:
+    project: ./services/orders-mcp
+    language: python
+    host: containerapp
+    docker: { path: ./Dockerfile, remoteBuild: true }
+  agent-maf:
+    project: ./services/agent-maf
+    language: python
+    host: containerapp
+    docker: { path: ./Dockerfile, remoteBuild: true }
+  agent-langgraph:
+    project: ./services/agent-langgraph
+    language: python
+    host: containerapp
+    docker: { path: ./Dockerfile, remoteBuild: true }
+  agent-crewai:
+    project: ./services/agent-crewai
+    language: python
+    host: containerapp
+    docker: { path: ./Dockerfile, remoteBuild: true }
 
 # Each event runs the steps of infra/hooks/<event>/ in name order (infra/hooks/run.sh): what Terraform cannot do.
 hooks:

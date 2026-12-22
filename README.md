@@ -53,7 +53,7 @@ The same Agent Framework agent, three ways.
 | Where it runs | Your compute | **Your compute**, any cloud or on-premises | Foundry, a Microsoft-managed sandbox per session |
 | What you change | Nothing | **Add OpenTelemetry and one registration** | Package the agent for Foundry's hosting (Responses or Invocations) |
 | Traces in Foundry | No (Application Insights only) | **Yes**, per agent | Yes, built in |
-| Evaluations in Foundry | No | **Yes, on recorded traffic:** on demand (turns and conversations) and scheduled (a sample of new turns every hour) | Yes, also on each response as it completes (continuous), by calling the agent with a dataset, red teaming and human evaluation |
+| Evaluations in Foundry | No | **Yes, on recorded traffic:** on demand (turns and conversations) and scheduled (a sample of new turns every hour) | Yes, also on each response as it completes (continuous), by calling the agent with a dataset, and red teaming |
 | Identity | Your host's | Your host's; the registration creates an Entra Agent ID the agent doesn't use | Its own Entra Agent ID, used for every call |
 | Who may call it | Your endpoint's rules | Your endpoint's rules | Foundry's endpoint: Entra authentication and Foundry roles |
 | Controls on what it does | Yours | Yours: Foundry observes, it doesn't block | Foundry's: egress rules, toolbox authentication, Microsoft 365 publishing |
@@ -61,7 +61,9 @@ The same Agent Framework agent, three ways.
 Sources: Learn [external agents](https://learn.microsoft.com/azure/foundry/agents/how-to/register-external-agent),
 [hosted agents](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents),
 [hosted agent permissions](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions),
-[scheduled and continuous evaluation](https://learn.microsoft.com/azure/foundry/observability/how-to/continuous-scheduled-evaluation)
+[scheduled and continuous evaluation](https://learn.microsoft.com/azure/foundry/observability/how-to/continuous-scheduled-evaluation),
+[AI red teaming](https://learn.microsoft.com/azure/foundry/concepts/ai-red-teaming-agent),
+[hosted agent egress](https://learn.microsoft.com/azure/foundry/agents/how-to/govern-hosted-agent-egress-azure-policy)
 (December 2026); this sample's [verification](docs/verification.md).
 
 **Choose external agents** when the agent must stay where it is (another cloud, Kubernetes, an existing platform, a

@@ -10,7 +10,10 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "azure-ai-projects==2.12.1",
+    "azure-identity==1.27.1",
     "ipykernel>=7.1.0",
+    "opentelemetry-sdk==1.46.2",
     "pytest==9.2.0",
     "ruff>=0.17.3",
 ]

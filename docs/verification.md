@@ -57,6 +57,7 @@ Versions (2026-12-21): `microsoft-opentelemetry` 1.6.1, `agent-framework-core` 1
 | V04.1 | The three agents are registered as external agents | `infra/scripts/register_external_agents.py` (postdeploy step), run twice | 2026-12-21: registered; the second run changed nothing |
 | V04.2 | Share of turns Foundry can match to an agent | `invoke_agent` spans whose `gen_ai.agent.id` is a registered name, over turns sent | 25 of 25 for each agent (100%) |
 | V04.3 | Turns of a conversation share an ID | `gen_ai.conversation.id` on `invoke_agent` spans | 25 of 25 for each agent (`conversation.py`, the same in the three) |
+| V04.6 | What a registration creates | `project.agents.get()` on a registered agent, then Microsoft Graph on the identities it names (2026-12-22) | each external agent gets an **Entra Agent ID**: an agent identity (`#microsoft.graph.agentIdentity`) and an agent identity blueprint (`ManagedAgentIdentityBlueprint`), tagged with the project and agent names, with no role assignments. The running agent doesn't use it: it calls the model and Application Insights with its own Container Apps managed identity |
 | V04.4 | The traces appear in Foundry's trace view | Foundry portal → Build → Agents → the agent → Traces | pending: the owner checks in the portal |
 | V04.5 | What appears without registration | An agent ID that isn't registered | pending |
 
@@ -76,4 +77,11 @@ Versions (2026-12-21): `microsoft-opentelemetry` 1.6.1, `agent-framework-core` 1
 | V06.3 | Telemetry volume | Application Insights `_BilledSize` of each agent's items over the telemetry-on runs (50 turns); the telemetry-off runs sent nothing | per 100 turns: Agent Framework about 3.0 MB, LangGraph about 2.3 MB, CrewAI about 3.8 MB (its model-call content arrives as separate log events) |
 | V07.1 | What reaches Application Insights with capture off | `CAPTURE_MESSAGE_CONTENT=false` (a temporary setting on the apps), one run per agent, 2026-12-22 10:14–10:18 UTC | the same spans, agent IDs, conversation IDs and token counts; no messages and no tool arguments, in the three frameworks |
 | V07.2 | Trace evaluation without message content | `evaluation/evaluate_traces.py` on Agent Framework's capture-off run | the run fails: "none contained input/output message content (gen_ai.input.messages / gen_ai.output.messages were empty)". Evaluation needs capture on (D10) |
-| V08 | The cost of an idle day, and of a day of use | Cost Management, actual cost of the resource group by meter and day | preliminary, 2026-12-21 (deployment at about 15:00 UTC, then 375 turns and 13 evaluations): USD 0.89, of which model 0.40, Log Analytics 0.21, Container Registry 0.18, Defender for Cloud 0.09 (a plan enabled on the test subscription, not part of the sample), Container Apps 0.00 (expected: within the subscription's monthly free grant). A full idle day: pending (Cost Management lags by several hours) |
+| V09 | The cost of an idle day, and of a day of use | Cost Management, actual cost of the resource group by meter and day | preliminary, 2026-12-21 (deployment at about 15:00 UTC, then 375 turns and 13 evaluations): USD 0.89, of which model 0.40, Log Analytics 0.21, Container Registry 0.18, Defender for Cloud 0.09 (a plan enabled on the test subscription, not part of the sample), Container Apps 0.00 (expected: within the subscription's monthly free grant). A full idle day: pending (Cost Management lags by several hours) |
+
+## 08 — Scheduled (online) evaluation
+
+| # | Check | How | Result |
+|---|---|---|---|
+| V08.1 | An hourly evaluation rule per external agent | `evaluation/schedule_evaluations.py`: a scheduled trace evaluation keyed on the agent ID, 10 traces per run, the evaluators of `evaluate_traces.py` | 2026-12-22 12:57 UTC: three rules provisioned (`Succeeded`), after the project's identity got Foundry User on the project (without it: "The project managed identity could not access the project") |
+| V08.2 | The rules score new traffic | One run of the questions per agent at 12:57–13:00 UTC, then the rules' first runs | pending |

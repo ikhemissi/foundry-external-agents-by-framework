@@ -1,9 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
-  <!-- A starting point in the house style: replace the boxes and arrows, keep the palette, the markers and the canvas.
-       Arrows go from the caller to what it calls; show SKUs and measured behaviour, not prices. Render it and look at
-       it before publishing. -->
-  <title id="title">TODO: the sample's title</title>
-  <desc id="desc">TODO: what the image shows, in a few sentences, for screen readers.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" width="1320" height="800" viewBox="0 0 1320 800" role="img" aria-labelledby="title desc">
+  <title id="title">External agents in Foundry, by framework</title>
+  <desc id="desc">Three agents, built with Agent Framework, LangGraph and CrewAI, run on your own compute (here Azure Container Apps). Each sends OpenTelemetry spans with its agent ID to Application Insights and calls the Foundry model. The Foundry project, where a deployer registered each agent once under its agent ID, reads the spans by agent ID: it shows every agent's traces in one place, evaluates them on demand (turns and whole conversations) and on a schedule (every hour, a sample of new traces), with the model as judge.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#3d4466"/>
@@ -21,38 +18,87 @@
     .subtitle { font-size: 18px; fill: #4a5072; }
     .name { font-size: 18px; font-weight: 700; }
     .group { font-size: 16px; font-weight: 700; fill: #0b5cad; }
+    .group-teal { font-size: 16px; font-weight: 700; fill: #138a7a; }
     .kind { font-size: 14px; fill: #4a5072; }
     .edge { font-size: 13px; fill: #3d4466; font-weight: 600; }
+    .edge-teal { font-size: 13px; fill: #138a7a; font-weight: 600; }
     .footer { font-size: 14px; fill: #4a5072; }
   </style>
 
-  <rect width="1200" height="675" fill="#f7f8fc"/>
-  <text class="title" x="48" y="66">TODO: the sample's title</text>
-  <text class="subtitle" x="48" y="98">TODO: the one-line promise.</text>
+  <rect width="1320" height="800" fill="#f7f8fc"/>
+  <text class="title" x="48" y="62">External agents in Foundry, by framework</text>
+  <text class="subtitle" x="48" y="94">Agents run where they are; Foundry gathers their telemetry in one place and evaluates them, on demand and on a schedule.</text>
 
+  <!-- Your compute -->
+  <rect x="30" y="150" width="310" height="470" rx="14" fill="#fbf6ee" stroke="#c46a12" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text class="group" x="50" y="178" style="fill:#a8560c">Your compute</text>
+  <text class="kind" x="50" y="199">any cloud or cluster;</text>
+  <text class="kind" x="50" y="217">here Container Apps</text>
   <g filter="url(#shadow)">
-    <rect x="80" y="260" width="240" height="110" rx="12" fill="#ffffff" stroke="#3d4466" stroke-width="1.5"/>
+    <rect x="50" y="235" width="270" height="96" rx="12" fill="#ffffff" stroke="#3d4466" stroke-width="1.5"/>
+    <rect x="50" y="351" width="270" height="96" rx="12" fill="#ffffff" stroke="#3d4466" stroke-width="1.5"/>
+    <rect x="50" y="467" width="270" height="96" rx="12" fill="#ffffff" stroke="#3d4466" stroke-width="1.5"/>
   </g>
-  <text class="name" x="200" y="308" text-anchor="middle">Caller</text>
-  <text class="kind" x="200" y="332" text-anchor="middle">its identity</text>
+  <text class="name" x="185" y="273" text-anchor="middle">Agent Framework agent</text>
+  <text class="kind" x="185" y="299" text-anchor="middle">agent ID order-desk-maf</text>
+  <text class="name" x="185" y="389" text-anchor="middle">LangGraph agent</text>
+  <text class="kind" x="185" y="415" text-anchor="middle">agent ID order-desk-langgraph</text>
+  <text class="name" x="185" y="505" text-anchor="middle">CrewAI agent</text>
+  <text class="kind" x="185" y="532" text-anchor="middle">agent ID order-desk-crewai</text>
 
-  <rect x="440" y="160" width="700" height="320" rx="14" fill="#eef4fb" stroke="#0b5cad" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text class="group" x="460" y="190">A group (resource group, virtual network)</text>
+  <!-- Azure -->
+  <rect x="440" y="120" width="865" height="510" rx="14" fill="#eef4fb" stroke="#0b5cad" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text class="group" x="460" y="148">Azure</text>
   <g filter="url(#shadow)">
-    <rect x="520" y="260" width="240" height="110" rx="12" fill="#ffffff" stroke="#3d4466" stroke-width="1.5"/>
+    <rect x="470" y="300" width="220" height="110" rx="12" fill="#ffffff" stroke="#3d4466" stroke-width="1.5"/>
+    <rect x="470" y="500" width="220" height="90" rx="12" fill="#ffffff" stroke="#3d4466" stroke-width="1.5"/>
   </g>
-  <text class="name" x="640" y="308" text-anchor="middle">Service</text>
-  <text class="kind" x="640" y="332" text-anchor="middle">its SKU</text>
+  <text class="name" x="580" y="343" text-anchor="middle">Application Insights</text>
+  <text class="kind" x="580" y="369" text-anchor="middle">every agent's spans</text>
+  <text class="name" x="580" y="538" text-anchor="middle">Foundry model</text>
+  <text class="kind" x="580" y="563" text-anchor="middle">gpt-6-luna</text>
+
+  <!-- Foundry project -->
+  <rect x="800" y="160" width="490" height="450" rx="12" fill="#f3fbf9" stroke="#138a7a" stroke-width="1.5"/>
+  <text class="group-teal" x="820" y="188">Foundry project</text>
   <g filter="url(#shadow)">
-    <rect x="860" y="260" width="240" height="110" rx="12" fill="#ffffff" stroke="#138a7a" stroke-width="1.5"/>
+    <rect x="820" y="205" width="450" height="85" rx="10" fill="#ffffff" stroke="#138a7a" stroke-width="1.2"/>
+    <rect x="820" y="305" width="450" height="85" rx="10" fill="#ffffff" stroke="#138a7a" stroke-width="1.2"/>
+    <rect x="820" y="405" width="450" height="85" rx="10" fill="#ffffff" stroke="#138a7a" stroke-width="1.2"/>
+    <rect x="820" y="505" width="450" height="85" rx="10" fill="#ffffff" stroke="#138a7a" stroke-width="1.2"/>
   </g>
-  <text class="name" x="980" y="308" text-anchor="middle">Dependency</text>
-  <text class="kind" x="980" y="332" text-anchor="middle">its SKU</text>
+  <text class="name" x="1045" y="240" text-anchor="middle">External agents</text>
+  <text class="kind" x="1045" y="265" text-anchor="middle">3 registrations, each under its agent ID</text>
+  <text class="name" x="1045" y="340" text-anchor="middle">Trace view</text>
+  <text class="kind" x="1045" y="365" text-anchor="middle">every turn of every agent, in one place</text>
+  <text class="name" x="1045" y="440" text-anchor="middle">Offline evaluation</text>
+  <text class="kind" x="1045" y="465" text-anchor="middle">on demand: turns and whole conversations</text>
+  <text class="name" x="1045" y="540" text-anchor="middle">Scheduled evaluation</text>
+  <text class="kind" x="1045" y="565" text-anchor="middle">every hour, a sample of new traces</text>
 
-  <line x1="320" y1="315" x2="514" y2="315" stroke="#3d4466" stroke-width="2" marker-end="url(#arrow)"/>
-  <text class="edge" x="417" y="303" text-anchor="middle">calls</text>
-  <line x1="760" y1="315" x2="854" y2="315" stroke="#138a7a" stroke-width="2" marker-end="url(#arrow-teal)"/>
-  <text class="edge" x="807" y="303" text-anchor="middle">uses</text>
+  <!-- Agents to Azure -->
+  <text class="edge" x="388" y="327" text-anchor="middle">spans with</text>
+  <text class="edge" x="388" y="343" text-anchor="middle">agent ID</text>
+  <line x1="340" y1="355" x2="464" y2="355" stroke="#3d4466" stroke-width="2" marker-end="url(#arrow)"/>
+  <text class="edge" x="388" y="533" text-anchor="middle">model calls</text>
+  <line x1="340" y1="545" x2="464" y2="545" stroke="#3d4466" stroke-width="2" marker-end="url(#arrow)"/>
 
-  <text class="footer" x="48" y="620">TODO: one line on what the arrows and colours mean.</text>
+  <!-- Foundry reads the spans and uses the model as judge -->
+  <text class="edge-teal" x="745" y="327" text-anchor="middle">reads by</text>
+  <text class="edge-teal" x="745" y="343" text-anchor="middle">agent ID</text>
+  <line x1="800" y1="355" x2="696" y2="355" stroke="#138a7a" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <text class="edge-teal" x="745" y="533" text-anchor="middle">judge</text>
+  <line x1="800" y1="545" x2="696" y2="545" stroke="#138a7a" stroke-width="2" marker-end="url(#arrow-teal)"/>
+
+  <!-- Onboarding -->
+  <g filter="url(#shadow)">
+    <rect x="1070" y="680" width="220" height="76" rx="12" fill="#ffffff" stroke="#3d4466" stroke-width="1.5"/>
+  </g>
+  <text class="name" x="1180" y="712" text-anchor="middle">Deployer</text>
+  <text class="kind" x="1180" y="736" text-anchor="middle">azd postdeploy step</text>
+  <line x1="1180" y1="680" x2="1180" y2="616" stroke="#3d4466" stroke-width="2" marker-end="url(#arrow)"/>
+  <text class="edge" x="1168" y="652" text-anchor="end">registers each agent once,</text>
+  <text class="edge" x="1168" y="668" text-anchor="end">name = agent ID</text>
+
+  <text class="footer" x="48" y="785">Arrows go from the caller to what it calls. The agents keep their runtime, endpoint and identity; Foundry reads what they report.</text>
 </svg>

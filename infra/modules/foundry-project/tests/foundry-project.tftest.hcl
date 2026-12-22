@@ -32,6 +32,10 @@ run "public" {
     condition     = azapi_resource.account.body.properties.disableLocalAuth
     error_message = "Keys are disabled."
   }
+  assert {
+    condition     = endswith(azurerm_role_assignment.project_foundry_user.role_definition_id, "/roleDefinitions/53ca6127-db72-4b80-b1b0-d745d6d5456d")
+    error_message = "The project's identity is Foundry User on the project, for scheduled evaluations."
+  }
 }
 
 run "private_endpoint" {

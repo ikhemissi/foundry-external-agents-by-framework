@@ -8,22 +8,65 @@
 [![IaC: Terraform](https://img.shields.io/badge/IaC-Terraform-623CE4?style=flat-square&logo=terraform)](infra)
 [![Deploy: azd](https://img.shields.io/badge/deploy-azd-0078D4?style=flat-square)](azure.yaml)
 
-[**Why**](#why-this-sample) · [**How it works**](#how-it-works) · [**Quick start**](#quick-start) · [**Cost**](#cost) · [**Documentation**](#documentation)
+[**What and why**](#what-external-agents-are) · [**How it works**](#how-it-works) · [**Quick start**](#quick-start) · [**Cost**](#cost) · [**Documentation**](#documentation)
 
 </div>
 
 > **Status:** in progress. The design is in [the decisions](docs/DECISIONS.md); what is checked, how and when, in [the verification table](docs/verification.md).
 
-![TODO: what the overview shows, in one or two sentences, for screen readers](docs/overview.svg)
+![Three agents built with Agent Framework, LangGraph and CrewAI run on your own compute and send OpenTelemetry spans with their agent ID to Application Insights; the Foundry project, where each agent is registered once under its agent ID, reads the spans to show every agent's traces in one place and to evaluate them on demand and every hour, with the Foundry model as judge](docs/overview.svg)
 
-## Why this sample
+## What external agents are
 
-Most agents are built with a framework of the team's choice and run on the team's own compute. Microsoft Foundry can
-observe and evaluate such agents without hosting them: the agent sends OpenTelemetry spans to the Application Insights
-connected to the Foundry project, it is registered as an **external agent**, and Foundry's trace view and trace-based
-evaluations then find its traces by agent ID
-([Learn](https://learn.microsoft.com/azure/foundry/agents/how-to/register-external-agent)). What each framework needs
-for that is not the same: this sample builds the same agent three times and shows the difference.
+An **external agent** is an agent that runs outside Foundry, on your own compute, in any framework, and that Foundry
+still observes and evaluates. Foundry doesn't host it, call it or sit in its path: the agent keeps its runtime, its
+endpoint and its identity, and only shares its telemetry
+([Learn](https://learn.microsoft.com/azure/foundry/agents/how-to/register-external-agent)).
+
+It takes three steps:
+
+1. **The agent sends OpenTelemetry spans** to the Application Insights resource connected to the Foundry project, with
+   its agent ID on each turn (`gen_ai.agent.id`).
+2. **You register it once** in the Foundry project, under that agent ID (one API call; here, an azd postdeploy step).
+3. **Foundry matches the spans to the registration**: the agent gets a trace view in Foundry, and its real traffic
+   can be evaluated, on demand or on a schedule.
+
+## What you get
+
+- **One place for every agent's traces and evaluations,** whatever the framework or the host. In this sample, 25 of
+  25 turns of each of the three agents were matched to their registration.
+- **Evaluation of real traffic, without building a dataset:** Foundry's evaluators run on the recorded turns, one by
+  one or as whole conversations, on demand (offline) or every hour on a sample of new traces (online).
+- **No migration:** no change to the agent's hosting, endpoint, identity or network path.
+- **Little code:** nothing Foundry-specific for Agent Framework, one option for LangGraph, a span helper for CrewAI.
+- **Little overhead:** no measurable latency added, about 2–4 MB of telemetry per 100 turns.
+
+What it doesn't do: control the agent. Foundry sees what the agent reports, after the fact; it doesn't authenticate
+its callers, filter its traffic or stop it. Those stay with your platform, or come with hosting the agent in Foundry.
+
+## External, hosted or neither
+
+The same Agent Framework agent, three ways.
+
+| | No integration | External agent (this sample) | Hosted agent in Foundry |
+|---|---|---|---|
+| Where it runs | Your compute | **Your compute**, any cloud or on-premises | Foundry, a Microsoft-managed sandbox per session |
+| What you change | Nothing | **Add OpenTelemetry and one registration** | Package the agent for Foundry's hosting (Responses or Invocations) |
+| Traces in Foundry | No (Application Insights only) | **Yes**, per agent | Yes, built in |
+| Evaluations in Foundry | No | **Yes, on recorded traffic:** on demand (turns and conversations) and scheduled (a sample of new turns every hour) | Yes, also on each response as it completes (continuous), by calling the agent with a dataset, red teaming and human evaluation |
+| Identity | Your host's | Your host's; the registration creates an Entra Agent ID the agent doesn't use | Its own Entra Agent ID, used for every call |
+| Who may call it | Your endpoint's rules | Your endpoint's rules | Foundry's endpoint: Entra authentication and Foundry roles |
+| Controls on what it does | Yours | Yours: Foundry observes, it doesn't block | Foundry's: egress rules, toolbox authentication, Microsoft 365 publishing |
+
+Sources: Learn [external agents](https://learn.microsoft.com/azure/foundry/agents/how-to/register-external-agent),
+[hosted agents](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents),
+[hosted agent permissions](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions),
+[scheduled and continuous evaluation](https://learn.microsoft.com/azure/foundry/observability/how-to/continuous-scheduled-evaluation)
+(December 2026); this sample's [verification](docs/verification.md).
+
+**Choose external agents** when the agent must stay where it is (another cloud, Kubernetes, an existing platform, a
+framework Foundry doesn't host) and you want Foundry's traces and evaluations for it. **Choose a hosted agent** when
+you also want Foundry to run, secure and publish it. **Neither** leaves tracing and evaluation to your own tools.
 
 ## What it shows
 
@@ -37,6 +80,23 @@ for that is not the same: this sample builds the same agent three times and show
 
 The scenario: the order desk of Pelican Outdoor, a fictional outdoor-gear shop, answering questions about fictional
 orders (order 42, reference `PELICAN-4410`).
+
+### The three frameworks side by side
+
+| | Agent Framework | LangGraph | CrewAI |
+|---|---|---|---|
+| What the agent needs for Foundry | Nothing: the agent ID comes from `Agent(id=…)` | One distro option (`agent_id`) | A span helper: agent and tool spans by hand (the distro doesn't cover CrewAI) |
+| Telemetry code | 25 lines | 25 lines | 95 lines |
+| Turns matched in Foundry | 25/25 | 25/25 | 25/25 |
+| Trace evaluation, 3 runs: intent · task adherence¹ · tool calls | 23–25/25 · 4–10/22 · 17–18/22 | 23–25/25 · 9–11/22–24 · 16/22–24 | 24–25/25 · 8–9/24 · 18–20/24 |
+| Conversations, 5: completion · tool use · coherence | 4/5 · 4/5 · 5/5 | 5/5 · 5/5 · 5/5 | 5/5 · 5/5 · 5/5 |
+| Latency median, telemetry on / off | 1.69 / 1.74 s | 1.86 / 1.89 s | 2.18 / 2.30 s |
+| Telemetry per 100 turns | about 3.0 MB | about 2.3 MB | about 3.8 MB |
+
+¹ Judged on the trace's tool calls ([D11](docs/DECISIONS.md)). All three run with their Container Apps managed
+identity, and set `reasoning_effort: none` for the model ([D5](docs/DECISIONS.md)). Details and dates:
+[verification](docs/verification.md); what each framework needed beyond the documentation:
+[framework pitfalls](docs/framework-pitfalls.md).
 
 ## How it works
 
@@ -61,7 +121,7 @@ flowchart LR
 | `docs/` | Decisions, verification, the overview image |
 | `services/agent-maf/`, `services/agent-langgraph/`, `services/agent-crewai/` | The same agent in three frameworks: `main.py` (HTTP), `order_desk.py` (instructions and local tool) and `conversation.py` are identical; `agent.py` and `telemetry.py` are each framework's own |
 | `services/orders-mcp/` | The orders MCP server (fictional orders, read-only) |
-| `evaluation/` | The 20 questions, the script that sends them to an agent, and the KQL query that counts the agents' spans |
+| `evaluation/` | The 20 questions and the script that sends them to an agent; on-demand trace and conversation evaluations (`evaluate_traces.py`, `evaluate_conversations.py`); the hourly evaluation rules (`schedule_evaluations.py`); the KQL query that counts the agents' spans |
 | `infra/agents.tf` | The sample's own resources: the four container apps, their identities and roles |
 | `infra/scripts/register_external_agents.py` | The external-agent registrations (run by `infra/hooks/postdeploy/`) |
 | `infra/` | The infrastructure: one Terraform root, its modules and azd hooks |
@@ -112,6 +172,9 @@ Then, in the [Foundry portal](https://ai.azure.com): the project → **Build** �
   it doesn't instrument, the agent span is opened by hand.
 - **One conversation ID on every span** ([D4](docs/DECISIONS.md)), for multi-turn evaluation.
 - **The same model API** ([D5](docs/DECISIONS.md)): Chat Completions with `reasoning_effort: none`, keyless.
+- **Task adherence on the tool calls** ([D11](docs/DECISIONS.md)): in trace data the response is the final answer
+  only; task adherence needs the tool calls to see what an answer rests on.
+- **The registration's Entra Agent ID stays unused** ([D12](docs/DECISIONS.md)): the agents keep their managed identity.
 
 ## Tech stack
 
@@ -132,6 +195,7 @@ Then, in the [Foundry portal](https://ai.azure.com): the project → **Build** �
 |---|---|
 | [Decisions](docs/DECISIONS.md) | Each design choice and why |
 | [Verification](docs/verification.md) | What was checked, how and when |
+| [Framework pitfalls](docs/framework-pitfalls.md) | What each framework needed beyond the documentation |
 | [Security](SECURITY.md) | How to report a vulnerability, and how to use the sample safely |
 | [AGENTS.md](AGENTS.md) | How the sample is built, for people and coding agents |
 
@@ -144,6 +208,12 @@ Dated, factual and neutral: pre-release packages, settings in preview, what depe
 - `gpt-6-luna` 2026-09-22 with function tools on Chat Completions: `reasoning_effort: none` (observed 2026-12-21, see
   [verification](docs/verification.md) V00.5).
 - CrewAI: no instrumentation in the Microsoft OpenTelemetry distro 1.6.1; the agent span is added by the sample.
+- Trace and conversation evaluation use preview data sources (`azure_ai_traces`, `azure_ai_trace_data_source_preview`),
+  as documented on 2026-12-16
+  ([Learn](https://learn.microsoft.com/azure/foundry/observability/how-to/cloud-evaluation-deployed-interactions)).
+- Scheduled evaluation of an external agent: a scheduled trace evaluation keyed on its agent ID; per-response
+  continuous evaluation applies to agents Foundry runs
+  ([Learn](https://learn.microsoft.com/azure/foundry/observability/how-to/continuous-scheduled-evaluation)).
 
 ## Clean up
 
@@ -151,7 +221,12 @@ Dated, factual and neutral: pre-release packages, settings in preview, what depe
 
 ## Cost
 
-TODO: measured, per day and per month, with the date (Cost Management), and the list prices it compares with. Prices go here, not in the overview image.
+Measured with Cost Management (actual cost of the resource group, [V09](docs/verification.md)): on 2026-12-21, from
+deployment at about 15:00 UTC to midnight, with 375 turns and 13 evaluation runs, **USD 0.89**: model tokens 0.40, Log
+Analytics 0.21, Container Registry 0.18, a Defender for Cloud plan of the test subscription 0.09, Container Apps 0.00
+(within the subscription's monthly free grant). The cost of a full idle day is still to be measured. Telemetry adds
+about 2–4 MB of Application Insights ingestion per 100 turns ([V06.3](docs/verification.md)); evaluations use the
+judge model's tokens.
 
 ## License
 

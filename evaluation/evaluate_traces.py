@@ -35,13 +35,23 @@ def trace_ids(credential: DefaultAzureCredential, agent_id: str, start: str, end
     return [row[0] for table in response.tables for row in table.rows]
 
 
+# In trace data, {{item.response}} is the final answer only and {{item.tool_calls}} holds the tool calls and their
+# results. Task adherence takes no separate tool calls: given the final answer alone, it judged the answers
+# unsupported; given the tool calls, it sees what the answers rest on (docs/verification.md, V05.5).
+TASK_ADHERENCE_FIELDS = {
+    "query": "{{item.query}}",
+    "response": "{{item.tool_calls}}",
+    "tool_definitions": "{{item.tool_definitions}}",
+}
+
+
 def testing_criteria(judge: str) -> list[TestingCriterionAzureAIEvaluator]:
     return [
         TestingCriterionAzureAIEvaluator(
             type="azure_ai_evaluator",
             name=name,
             evaluator_name=f"builtin.{name}",
-            data_mapping=TRACE_FIELDS,
+            data_mapping=TASK_ADHERENCE_FIELDS if name == "task_adherence" else TRACE_FIELDS,
             initialization_parameters={"model": judge},
         )
         for name in EVALUATORS

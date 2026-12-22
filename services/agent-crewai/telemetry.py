@@ -54,7 +54,7 @@ def configure() -> None:
 
 
 @contextmanager
-def invoke_agent_span(messages: list[dict[str, str]]) -> Iterator[Callable[[str], None]]:
+def invoke_agent_span(user_message: str) -> Iterator[Callable[[str], None]]:
     """The turn's invoke_agent span; the block records the reply with the function it gets."""
     tracer = trace.get_tracer("order-desk")
     with tracer.start_as_current_span(f"invoke_agent {AGENT_ID}") as span:
@@ -63,7 +63,10 @@ def invoke_agent_span(messages: list[dict[str, str]]) -> Iterator[Callable[[str]
         span.set_attribute("gen_ai.agent.name", AGENT_ID)
         span.set_attribute("gen_ai.request.model", os.environ.get("MODEL_DEPLOYMENT", ""))
         if CAPTURE_MESSAGE_CONTENT:
-            span.set_attribute("gen_ai.input.messages", json.dumps(_as_gen_ai_messages(messages)))
+            # The turn's new message only: Foundry rebuilds a conversation from its turns' spans, so the earlier
+            # messages CrewAI is given again would appear twice (docs/verification.md, V05.6).
+            user = [{"role": "user", "content": user_message}]
+            span.set_attribute("gen_ai.input.messages", json.dumps(_as_gen_ai_messages(user)))
 
         tool_calls: list[dict] = []
         token = _turn_tool_calls.set(tool_calls)

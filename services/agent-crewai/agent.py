@@ -63,7 +63,7 @@ async def answer(message: str, conversation_id: str) -> str:
     """One turn: the conversation so far plus the new message, inside the invoke_agent span."""
     history = histories.setdefault(conversation_id, [])
     history.append({"role": "user", "content": message})
-    with telemetry.invoke_agent_span(history) as record_reply:
+    with telemetry.invoke_agent_span(message) as record_reply:
         output = await order_desk_agent.kickoff_async(history)
         record_reply(output.raw)
     history.append({"role": "assistant", "content": output.raw})

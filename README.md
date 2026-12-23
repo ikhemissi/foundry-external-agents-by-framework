@@ -123,7 +123,7 @@ orders (order 42, reference `PELICAN-4410`).
 
 ¹ Judged on the trace's tool calls ([D11](docs/DECISIONS.md)). All three run with their Container Apps managed
 identity, and set `reasoning_effort: none` for the model ([D5](docs/DECISIONS.md)). Details and dates:
-[verification](docs/verification.md); what each framework needed beyond the documentation:
+[verification](docs/verification.md); what each framework needed in this sample:
 [framework pitfalls](docs/framework-pitfalls.md).
 
 ## How it works
@@ -273,7 +273,7 @@ rules spend judge tokens only when the hour had traffic; disable them when you'r
 |---|---|
 | [Decisions](docs/DECISIONS.md) | Each design choice and why |
 | [Verification](docs/verification.md) | What was checked, how and when |
-| [Framework pitfalls](docs/framework-pitfalls.md) | What each framework needed beyond the documentation |
+| [Framework pitfalls](docs/framework-pitfalls.md) | What each framework needed in this sample |
 | [Security](SECURITY.md) | How to report a vulnerability, and how to use the sample safely |
 | [AGENTS.md](AGENTS.md) | How the sample is built, for people and coding agents |
 

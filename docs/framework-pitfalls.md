@@ -1,6 +1,6 @@
 # Framework pitfalls
 
-What each framework needed, beyond the documentation, to run this sample's agent and send Foundry its telemetry
+What each framework needed in this sample to run this sample's agent and send Foundry its telemetry
 (December 2026, versions in [the verification table](verification.md)). Each line: the symptom, then what the sample
 does.
 

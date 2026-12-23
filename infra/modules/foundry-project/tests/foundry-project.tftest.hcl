@@ -34,7 +34,7 @@ run "public" {
   }
   assert {
     condition     = endswith(azurerm_role_assignment.project_foundry_user.role_definition_id, "/roleDefinitions/53ca6127-db72-4b80-b1b0-d745d6d5456d")
-    error_message = "The project's identity is Foundry User on the project, for scheduled evaluations."
+    error_message = "The project's identity is Foundry User on the account, for scheduled evaluations."
   }
 }
 

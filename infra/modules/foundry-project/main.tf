@@ -105,12 +105,13 @@ resource "azapi_resource" "appinsights_connection" {
   depends_on = [azapi_resource.model]
 }
 
-# Scheduled evaluations run as the project: Foundry User on the project lets its identity read the project's assets
-# (an evaluation rule fails without it). Foundry User (formerly Azure AI User), by ID while the new names roll out.
+# Scheduled evaluations run as the project: Foundry User on the account lets its identity read the project's assets
+# (creating an evaluation rule fails without it) and call the judge model (each scored item fails with 401 without it).
+# Foundry User (formerly Azure AI User), by ID while the new names roll out.
 data "azurerm_subscription" "current" {}
 
 resource "azurerm_role_assignment" "project_foundry_user" {
-  scope              = azapi_resource.project.id
+  scope              = azapi_resource.account.id
   role_definition_id = "${data.azurerm_subscription.current.id}/providers/Microsoft.Authorization/roleDefinitions/53ca6127-db72-4b80-b1b0-d745d6d5456d"
   principal_id       = azapi_resource.project.output.identity.principalId
   principal_type     = "ServicePrincipal"

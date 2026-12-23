@@ -10,6 +10,9 @@ from microsoft.opentelemetry import use_microsoft_opentelemetry
 
 AGENT_ID = os.environ.get("AGENT_ID", "order-desk-langgraph")
 CAPTURE_MESSAGE_CONTENT = os.environ.get("CAPTURE_MESSAGE_CONTENT", "true").lower() == "true"
+# Spans of the HTTP clients the agent uses (model, MCP, Azure credentials) only repeat the model and tool spans, and
+# add exceptions from the credential probing Azure VM metadata: off (docs/verification.md, V06.4).
+HTTP_CLIENTS_OFF = {name: {"enabled": False} for name in ("requests", "urllib", "urllib3", "httpx", "httpx2")}
 
 
 def configure() -> None:
@@ -30,6 +33,7 @@ def configure() -> None:
         enable_sensitive_data=CAPTURE_MESSAGE_CONTENT,
         span_processors=[ConversationIdProcessor()],
         instrumentation_options={
+            **HTTP_CLIENTS_OFF,
             "fastapi": {"enabled": False},
             "langchain": {"enabled": True, "agent_id": AGENT_ID, "agent_name": AGENT_ID},
         },

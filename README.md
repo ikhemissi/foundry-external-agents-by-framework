@@ -39,7 +39,7 @@ It takes three steps:
   one or as whole conversations, on demand (offline) or every hour on a sample of new traces (online).
 - **No migration:** no change to the agent's hosting, endpoint, identity or network path.
 - **Little code:** nothing Foundry-specific for Agent Framework, one option for LangGraph, a span helper for CrewAI.
-- **Little overhead:** no measurable latency added, about 2–4 MB of telemetry per 100 turns.
+- **Little overhead:** no measurable latency added, about 1–2.5 MB of telemetry per 100 turns.
 
 What it doesn't do: control the agent. Foundry sees what the agent reports, after the fact; it doesn't authenticate
 its callers, filter its traffic or stop it. Those stay with your platform, or come with hosting the agent in Foundry.
@@ -90,13 +90,13 @@ orders (order 42, reference `PELICAN-4410`).
 | | Agent Framework | LangGraph | CrewAI |
 |---|---|---|---|
 | What the agent needs for Foundry | Nothing: the agent ID comes from `Agent(id=…)` | One distro option (`agent_id`) | A span helper: agent and tool spans by hand (the distro doesn't cover CrewAI) |
-| Telemetry code | 25 lines | 25 lines | [95 lines](docs/crewai-telemetry.md) (OpenInference compared) |
+| Telemetry code | 26 lines | 26 lines | [96 lines](docs/crewai-telemetry.md) (OpenInference and CrewAI's own tracing compared) |
 | Turns matched in Foundry | 25/25 | 25/25 | 25/25 |
 | Trace evaluation, 3 runs: intent · task adherence¹ · tool calls | 23–25/25 · 4–10/22 · 17–18/22 | 23–25/25 · 9–11/22–24 · 16/22–24 | 24–25/25 · 8–9/24 · 18–20/24 |
 | Conversations, 5: completion · tool use · coherence | 4/5 · 4/5 · 5/5 | 5/5 · 5/5 · 5/5 | 5/5 · 5/5 · 5/5 |
 | Hourly rule, 10 new traces: intent · task adherence¹ · tool calls | 10/10 · 1/8 · 8/8 | 10/10 · 4/9 · 9/9 | 10/10 · 4/10 · 9/10 |
 | Latency median, telemetry on / off | 1.69 / 1.74 s | 1.86 / 1.89 s | 2.18 / 2.30 s |
-| Telemetry per 100 turns | about 3.0 MB | about 2.3 MB | about 3.8 MB |
+| Telemetry per 100 turns | about 2.1 MB | about 1.2 MB | about 2.5 MB |
 
 ¹ Judged on the trace's tool calls ([D11](docs/DECISIONS.md)). All three run with their Container Apps managed
 identity, and set `reasoning_effort: none` for the model ([D5](docs/DECISIONS.md)). Details and dates:
@@ -248,8 +248,8 @@ Measured with Cost Management (actual cost of the resource group, [V09](docs/ver
 | Idle | no traffic; the hourly rules skip | about 0.3 for 8 hours (Container Apps idle replicas, registry, Log Analytics) |
 
 Defender for Cloud plans enabled on a subscription add their own charges (here 1.76 on the day of use, mostly AI threat
-protection on model tokens). Evaluations use the judge model's tokens; telemetry adds about 2–4 MB of Application
-Insights ingestion per 100 turns ([V06.3](docs/verification.md)).
+protection on model tokens). Evaluations use the judge model's tokens; telemetry adds about 1–2.5 MB of Application
+Insights ingestion per 100 turns ([V06.4](docs/verification.md)).
 
 ## License
 

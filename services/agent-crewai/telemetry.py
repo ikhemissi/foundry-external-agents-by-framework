@@ -21,6 +21,9 @@ from opentelemetry.trace import Span
 
 AGENT_ID = os.environ.get("AGENT_ID", "order-desk-crewai")
 CAPTURE_MESSAGE_CONTENT = os.environ.get("CAPTURE_MESSAGE_CONTENT", "true").lower() == "true"
+# Spans of the HTTP clients the agent uses (model, MCP, Azure credentials) only repeat the model and tool spans, and
+# add exceptions from the credential probing Azure VM metadata: off (docs/verification.md, V06.4).
+HTTP_CLIENTS_OFF = {name: {"enabled": False} for name in ("requests", "urllib", "urllib3", "httpx", "httpx2")}
 # The part type of a tool result in the invoke_agent output: the OpenTelemetry GenAI conventions name it
 # tool_call_response, Learn's trace-evaluation mapping tool_result. Experiment 05 compares the two.
 TOOL_RESULT_PART_TYPE = os.environ.get("TOOL_RESULT_PART_TYPE", "tool_call_response")
@@ -48,7 +51,7 @@ def configure() -> None:
         sampling_ratio=1.0,
         span_processors=[ConversationIdProcessor()],
         enable_sensitive_data=CAPTURE_MESSAGE_CONTENT,
-        instrumentation_options={"fastapi": {"enabled": False}, "openai": {"enabled": True}},
+        instrumentation_options={**HTTP_CLIENTS_OFF, "fastapi": {"enabled": False}, "openai": {"enabled": True}},
     )
     trace_tool_calls()
 

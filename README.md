@@ -8,7 +8,7 @@
 [![IaC: Terraform](https://img.shields.io/badge/IaC-Terraform-623CE4?style=flat-square&logo=terraform)](infra)
 [![Deploy: azd](https://img.shields.io/badge/deploy-azd-0078D4?style=flat-square)](azure.yaml)
 
-[**What and why**](#what-external-agents-are) · [**How it works**](#how-it-works) · [**Quick start**](#quick-start) · [**Cost**](#cost) · [**Documentation**](#documentation)
+[**What and why**](#what-external-agents-are) · [**Screenshots**](#what-it-looks-like-in-foundry) · [**How it works**](#how-it-works) · [**Quick start**](#quick-start) · [**Cost**](#cost) · [**Documentation**](#documentation)
 
 </div>
 
@@ -41,6 +41,31 @@ It takes three steps:
 
 What it doesn't do: control the agent. Foundry sees what the agent reports, after the fact; it doesn't authenticate
 its callers, filter its traffic or stop it. Those stay with your platform, or come with hosting the agent in Foundry.
+
+## What it looks like in Foundry
+
+Screenshots of this sample's project, December 2026.
+
+**One list for every agent,** whatever the framework: the three agents, registered as External.
+
+![The Foundry Agents page listing order-desk-crewai, order-desk-langgraph and order-desk-maf, each Running and of type External](docs/images/agents-list.png)
+
+**Every turn as a trace:** the HTTP request, the agent, its model calls and its tool calls, with the inputs and outputs
+of each step.
+
+![A trace of the LangGraph agent: POST /chat, invoke_agent, two chat calls and an execute_tool get_order call, with the system message, the user input and the tool call shown on the right](docs/images/trace-detail.png)
+
+**Monitoring without a dashboard to build:** runs, tokens, tool calls and error rate per agent.
+
+![The Monitor tab of order-desk-langgraph: charts of agent runs, runs and tokens, tool calls and request error rate over a week](docs/images/monitor.png)
+
+**Online evaluation:** an hourly rule scores a sample of the new traces, and skips the hours without traffic.
+
+![The runs of the hourly trace evaluation of order-desk-langgraph: skipped runs in hours without traffic, and scored runs with intent resolution, task adherence and tool call accuracy](docs/images/scheduled-evaluation-runs.png)
+
+**Results per turn:** each evaluated turn with its question, answer, conversation, trace and scores.
+
+![The results of one scheduled run: overall scores per evaluator, then one row per turn with the query, the response, the conversation ID, the trace ID and the intent resolution score](docs/images/scheduled-run-results.png)
 
 ## External, hosted or neither
 

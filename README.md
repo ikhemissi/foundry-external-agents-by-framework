@@ -12,8 +12,6 @@
 
 </div>
 
-> **Status:** experiments 00–08 done (December 2026), under review before publication. The design is in [the decisions](docs/DECISIONS.md); what is checked, how and when, in [the verification table](docs/verification.md).
-
 ![Three agents built with Agent Framework, LangGraph and CrewAI run on your own compute and send OpenTelemetry spans with their agent ID to Application Insights; the Foundry project, where each agent is registered once under its agent ID, reads the spans to show every agent's traces in one place and to evaluate them on demand and every hour, with the Foundry model as judge](docs/overview.svg)
 
 ## What external agents are

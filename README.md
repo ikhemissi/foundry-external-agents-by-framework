@@ -12,7 +12,7 @@
 
 </div>
 
-> **Status:** in progress. The design is in [the decisions](docs/DECISIONS.md); what is checked, how and when, in [the verification table](docs/verification.md).
+> **Status:** experiments 00–08 done (December 2026), under review before publication. The design is in [the decisions](docs/DECISIONS.md); what is checked, how and when, in [the verification table](docs/verification.md).
 
 ![Three agents built with Agent Framework, LangGraph and CrewAI run on your own compute and send OpenTelemetry spans with their agent ID to Application Insights; the Foundry project, where each agent is registered once under its agent ID, reads the spans to show every agent's traces in one place and to evaluate them on demand and every hour, with the Foundry model as judge](docs/overview.svg)
 
@@ -78,6 +78,8 @@ you also want Foundry to run, secure and publish it. **Neither** leaves tracing 
   Framework, one option for LangGraph, a span opened by hand for CrewAI.
 - One registration per agent as an external agent, from an azd postdeploy step.
 - Multi-turn conversations traced with one `gen_ai.conversation.id`, whatever the framework.
+- Evaluation of the agents' recorded traffic: on demand (turns and whole conversations) and every hour on a sample of
+  new traces (an evaluation rule per agent).
 - Keyless model calls (managed identities, Foundry User) and Entra-only telemetry to Application Insights.
 
 The scenario: the order desk of Pelican Outdoor, a fictional outdoor-gear shop, answering questions about fictional
@@ -92,6 +94,7 @@ orders (order 42, reference `PELICAN-4410`).
 | Turns matched in Foundry | 25/25 | 25/25 | 25/25 |
 | Trace evaluation, 3 runs: intent · task adherence¹ · tool calls | 23–25/25 · 4–10/22 · 17–18/22 | 23–25/25 · 9–11/22–24 · 16/22–24 | 24–25/25 · 8–9/24 · 18–20/24 |
 | Conversations, 5: completion · tool use · coherence | 4/5 · 4/5 · 5/5 | 5/5 · 5/5 · 5/5 | 5/5 · 5/5 · 5/5 |
+| Hourly rule, 10 new traces: intent · task adherence¹ · tool calls | 10/10 · 1/8 · 8/8 | 10/10 · 4/9 · 9/9 | 10/10 · 4/10 · 9/10 |
 | Latency median, telemetry on / off | 1.69 / 1.74 s | 1.86 / 1.89 s | 2.18 / 2.30 s |
 | Telemetry per 100 turns | about 3.0 MB | about 2.3 MB | about 3.8 MB |
 
@@ -164,6 +167,17 @@ python3 evaluation/run_questions.py "$(azd env get-value AGENT_LANGGRAPH_URL)" l
 Then, in the [Foundry portal](https://ai.azure.com): the project → **Build** → **Agents** → `order-desk-maf` (or
 `-langgraph`, `-crewai`) → **Traces**. Spans take a few minutes to arrive.
 
+Evaluate the recorded traffic (with the values of `azd env get-values` exported):
+
+```bash
+python3 evaluation/evaluate_traces.py order-desk-maf <start UTC> <end UTC>                # turns, on demand
+python3 evaluation/evaluate_conversations.py order-desk-maf evaluation/results-maf.jsonl  # whole conversations
+python3 evaluation/schedule_evaluations.py   # an hourly rule per agent; results on the agent's Monitor tab
+```
+
+Each needs `azure-ai-projects`, `azure-identity` and `azure-monitor-query` (see the scripts' headers). The hourly
+rules spend judge tokens only when the hour had traffic; disable them when you're done.
+
 ## Design notes
 
 - **The same agent, three times** ([D1](docs/DECISIONS.md)): the shared files are checked to be identical, so a diff
@@ -177,6 +191,8 @@ Then, in the [Foundry portal](https://ai.azure.com): the project → **Build** �
 - **Task adherence on the tool calls** ([D11](docs/DECISIONS.md)): in trace data the response is the final answer
   only; task adherence needs the tool calls to see what an answer rests on.
 - **The registration's Entra Agent ID stays unused** ([D12](docs/DECISIONS.md)): the agents keep their managed identity.
+- **The Foundry project's identity is Foundry User on the account:** scheduled evaluations run as the project and call
+  the judge model with that identity ([V08.3](docs/verification.md)).
 
 ## Tech stack
 
@@ -219,7 +235,8 @@ Dated, factual and neutral: pre-release packages, settings in preview, what depe
 
 ## Clean up
 
-`azd down --purge` deletes the resource group and everything in it.
+`azd down --purge` deletes the resource group and everything in it. The three external-agent registrations and the
+hourly evaluation rules live in the Foundry project, so they go with it.
 
 ## Cost
 

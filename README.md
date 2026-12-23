@@ -2,7 +2,7 @@
 
 # External agents in Foundry, by framework
 
-**The same agent built with Agent Framework, LangGraph and CrewAI, running on Azure Container Apps, traced and evaluated in Microsoft Foundry as external agents. Deployed with azd and Terraform.**
+**Microsoft Foundry external agents in practice: trace and evaluate agents that run outside Foundry, on demand and on a schedule. Shown with Agent Framework, LangGraph and CrewAI on Container Apps, deployed with azd and Terraform.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
 [![IaC: Terraform](https://img.shields.io/badge/IaC-Terraform-623CE4?style=flat-square&logo=terraform)](infra)

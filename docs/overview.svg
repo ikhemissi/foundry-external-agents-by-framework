@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" width="1320" height="800" viewBox="0 0 1320 800" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" width="1320" height="840" viewBox="0 0 1320 840" role="img" aria-labelledby="title desc">
   <title id="title">External agents in Foundry, by framework</title>
-  <desc id="desc">Three agents, built with Agent Framework, LangGraph and CrewAI, run on your own compute (here Azure Container Apps). Each sends OpenTelemetry spans with its agent ID to Application Insights and calls the Foundry model. The Foundry project, where a deployer registered each agent once under its agent ID, reads the spans by agent ID: it shows every agent's traces in one place, evaluates them on demand (turns and whole conversations) and on a schedule (every hour, a sample of new traces), with the model as judge.</desc>
+  <desc id="desc">Three agents, built with Agent Framework, LangGraph and CrewAI, run on your own compute (here Azure Container Apps). Each calls the tools of an orders MCP server that runs next to them, sends OpenTelemetry spans with its agent ID to Application Insights and calls the Foundry model. The Foundry project, where a deployer registered each agent once under its agent ID, reads the spans by agent ID: it shows every agent's traces in one place, evaluates them on demand (turns and whole conversations) and on a schedule (every hour, a sample of new traces), with the model as judge.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#3d4466"/>
@@ -25,12 +25,12 @@
     .footer { font-size: 14px; fill: #4a5072; }
   </style>
 
-  <rect width="1320" height="800" fill="#f7f8fc"/>
+  <rect width="1320" height="840" fill="#f7f8fc"/>
   <text class="title" x="48" y="62">External agents in Foundry, by framework</text>
   <text class="subtitle" x="48" y="94">Agents run where they are; Foundry gathers their telemetry in one place and evaluates them, on demand and on a schedule.</text>
 
   <!-- Your compute -->
-  <rect x="30" y="150" width="310" height="470" rx="14" fill="#fbf6ee" stroke="#c46a12" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <rect x="30" y="150" width="310" height="630" rx="14" fill="#fbf6ee" stroke="#c46a12" stroke-width="1.5" stroke-dasharray="6 4"/>
   <text class="group" x="50" y="178" style="fill:#a8560c">Your compute</text>
   <text class="kind" x="50" y="199">any cloud or cluster;</text>
   <text class="kind" x="50" y="217">here Container Apps</text>
@@ -45,6 +45,14 @@
   <text class="kind" x="185" y="415" text-anchor="middle">agent ID order-desk-langgraph</text>
   <text class="name" x="185" y="505" text-anchor="middle">CrewAI agent</text>
   <text class="kind" x="185" y="532" text-anchor="middle">agent ID order-desk-crewai</text>
+  <g filter="url(#shadow)">
+    <rect x="50" y="665" width="270" height="90" rx="12" fill="#ffffff" stroke="#3d4466" stroke-width="1.5"/>
+  </g>
+  <text class="name" x="185" y="703" text-anchor="middle">Orders MCP server</text>
+  <text class="kind" x="185" y="729" text-anchor="middle">internal only; fictional orders</text>
+  <line x1="185" y1="563" x2="185" y2="659" stroke="#3d4466" stroke-width="2" marker-end="url(#arrow)"/>
+  <text class="edge" x="197" y="610">tool calls</text>
+  <text class="edge" x="197" y="626">(MCP)</text>
 
   <!-- Azure -->
   <rect x="440" y="120" width="865" height="510" rx="14" fill="#eef4fb" stroke="#0b5cad" stroke-width="1.5" stroke-dasharray="6 4"/>
@@ -100,5 +108,5 @@
   <text class="edge" x="1168" y="652" text-anchor="end">registers each agent once,</text>
   <text class="edge" x="1168" y="668" text-anchor="end">name = agent ID</text>
 
-  <text class="footer" x="48" y="785">Arrows go from the caller to what it calls. The agents keep their runtime, endpoint and identity; Foundry reads what they report.</text>
+  <text class="footer" x="48" y="818">Arrows go from the caller to what it calls. The agents keep their runtime, endpoint and identity; Foundry reads what they report.</text>
 </svg>

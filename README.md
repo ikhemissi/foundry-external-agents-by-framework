@@ -119,6 +119,41 @@ flowchart LR
     deployer(["Deployer"]) -->|"registers the agents<br/>(postdeploy)"| foundry
 ```
 
+## Agents outside Azure
+
+An external agent never talks to Foundry at run time. It sends its spans to the Application Insights resource
+connected to the Foundry project; Foundry reads them from there, with the project's own identity, and matches them to
+the registration by agent ID. The registration is a single API call, made once from anywhere.
+
+```mermaid
+flowchart LR
+    agent["Agent<br/>(any host)"] -->|"1. spans, to the<br/>ingestion endpoint"| appi["Application Insights"]
+    deployer["Deployer"] -->|"2. registers the agent ID once"| foundry["Foundry project"]
+    foundry -->|"3. reads the spans by agent ID<br/>(project's identity)"| appi
+```
+
+What the agent needs to send depends on the Application Insights resource
+([Learn](https://learn.microsoft.com/azure/azure-monitor/app/azure-ad-authentication)):
+
+| Application Insights | The agent sends | Who can send |
+|---|---|---|
+| Local authentication off (this sample) | the connection string (it names the endpoint and the resource) and an Entra token | an Entra identity with Monitoring Metrics Publisher on the resource |
+| Local authentication on | the connection string alone | anyone who has the connection string |
+
+The Entra identity, by where the agent runs:
+
+- **Azure:** a managed identity (this sample: one per container app, `DefaultAzureCredential` in `telemetry.py`).
+- **A server connected with Azure Arc:** the server's managed identity
+  ([Learn](https://learn.microsoft.com/azure/azure-arc/servers/managed-identity-authentication)).
+- **On-premises, another cloud, Kubernetes:** a service principal, with a federated credential where the platform
+  issues tokens, such as a Kubernetes cluster's OIDC issuer
+  ([Learn](https://learn.microsoft.com/entra/workload-id/workload-identity-federation)), or a certificate.
+- **Many agents:** an OpenTelemetry Collector next to them that holds one identity and forwards their spans.
+
+The network path is outbound HTTPS to the ingestion endpoint, or private through Azure Monitor Private Link
+([Learn](https://learn.microsoft.com/azure/azure-monitor/logs/private-link-security)) over a VPN or ExpressRoute.
+This sample runs its agents on Container Apps only; the other hosts follow the same steps and weren't tested here.
+
 ## What runs where
 
 | Folder | What it holds |

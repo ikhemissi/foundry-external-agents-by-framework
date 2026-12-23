@@ -223,12 +223,16 @@ Dated, factual and neutral: pre-release packages, settings in preview, what depe
 
 ## Cost
 
-Measured with Cost Management (actual cost of the resource group, [V09](docs/verification.md)): on 2026-12-21, from
-deployment at about 15:00 UTC to midnight, with 375 turns and 13 evaluation runs, **USD 0.89**: model tokens 0.40, Log
-Analytics 0.21, Container Registry 0.18, a Defender for Cloud plan of the test subscription 0.09, Container Apps 0.00
-(within the subscription's monthly free grant). The cost of a full idle day is still to be measured. Telemetry adds
-about 2–4 MB of Application Insights ingestion per 100 turns ([V06.3](docs/verification.md)); evaluations use the
-judge model's tokens.
+Measured with Cost Management (actual cost of the resource group, [V09](docs/verification.md)), December 2026:
+
+| Day | Use | Cost (USD) |
+|---|---|---|
+| A day of use | about 600 turns, 30 evaluation runs, hourly evaluation rules | about 1.2: Log Analytics 0.52, model tokens 0.37, Container Registry 0.22, Container Apps 0.13 |
+| Idle | no traffic; the hourly rules skip | about 0.3 for 8 hours (Container Apps idle replicas, registry, Log Analytics) |
+
+Defender for Cloud plans enabled on a subscription add their own charges (here 1.76 on the day of use, mostly AI threat
+protection on model tokens). Evaluations use the judge model's tokens; telemetry adds about 2–4 MB of Application
+Insights ingestion per 100 turns ([V06.3](docs/verification.md)).
 
 ## License
 

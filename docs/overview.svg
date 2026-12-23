@@ -77,8 +77,8 @@
   <text class="kind" x="1045" y="565" text-anchor="middle">every hour, a sample of new traces</text>
 
   <!-- Agents to Azure -->
-  <text class="edge" x="388" y="327" text-anchor="middle">spans with</text>
-  <text class="edge" x="388" y="343" text-anchor="middle">agent ID</text>
+  <text class="edge" style="font-size:12px" x="389" y="327" text-anchor="middle">OTel spans</text>
+  <text class="edge" style="font-size:12px" x="389" y="343" text-anchor="middle">with agent ID</text>
   <line x1="340" y1="355" x2="464" y2="355" stroke="#3d4466" stroke-width="2" marker-end="url(#arrow)"/>
   <text class="edge" x="388" y="533" text-anchor="middle">model calls</text>
   <line x1="340" y1="545" x2="464" y2="545" stroke="#3d4466" stroke-width="2" marker-end="url(#arrow)"/>

@@ -30,10 +30,12 @@
   <text class="subtitle" x="48" y="94">Agents run where they are; Foundry gathers their telemetry in one place and evaluates them, on demand and on a schedule.</text>
 
   <!-- Your compute -->
-  <rect x="30" y="150" width="310" height="630" rx="14" fill="#fbf6ee" stroke="#c46a12" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text class="group" x="50" y="178" style="fill:#a8560c">Your compute</text>
-  <text class="kind" x="50" y="199">any cloud or cluster;</text>
-  <text class="kind" x="50" y="217">here Container Apps</text>
+  <rect x="30" y="120" width="310" height="660" rx="14" fill="#fbf6ee" stroke="#c46a12" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text class="group" x="50" y="148" style="fill:#a8560c">Your compute</text>
+  <text class="kind" x="50" y="169">any cloud or cluster;</text>
+  <text class="kind" x="50" y="187">here Container Apps</text>
+  <rect x="40" y="208" width="290" height="368" rx="12" fill="none" stroke="#3d4466" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <text class="kind" x="52" y="226" style="font-weight:600">Agents</text>
   <g filter="url(#shadow)">
     <rect x="50" y="235" width="270" height="96" rx="12" fill="#ffffff" stroke="#3d4466" stroke-width="1.5"/>
     <rect x="50" y="351" width="270" height="96" rx="12" fill="#ffffff" stroke="#3d4466" stroke-width="1.5"/>
@@ -50,7 +52,7 @@
   </g>
   <text class="name" x="185" y="703" text-anchor="middle">Orders MCP server</text>
   <text class="kind" x="185" y="729" text-anchor="middle">internal only; fictional orders</text>
-  <line x1="185" y1="563" x2="185" y2="659" stroke="#3d4466" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="185" y1="576" x2="185" y2="659" stroke="#3d4466" stroke-width="2" marker-end="url(#arrow)"/>
   <text class="edge" x="197" y="610">tool calls</text>
   <text class="edge" x="197" y="626">(MCP)</text>
 

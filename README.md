@@ -165,7 +165,9 @@ python3 evaluation/run_questions.py "$(azd env get-value AGENT_LANGGRAPH_URL)" l
 ```
 
 Then, in the [Foundry portal](https://ai.azure.com): the project → **Build** → **Agents** → `order-desk-maf` (or
-`-langgraph`, `-crewai`) → **Traces**. Spans take a few minutes to arrive.
+`-langgraph`, `-crewai`) → **Traces**. Spans take a few minutes to arrive. The list filters by day; to find a run by
+time, sort by **Created at**, or query Application Insights with `evaluation/spans-by-agent.kql`. A turn that called
+tools shows them under its `invoke_agent` span (ask "Until when can I return order 42?" to see two).
 
 Evaluate the recorded traffic (with the values of `azd env get-values` exported):
 

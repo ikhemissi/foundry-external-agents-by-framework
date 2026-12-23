@@ -80,24 +80,27 @@ resource "azapi_resource" "model" {
   depends_on = [azapi_resource.project]
 }
 
-# Documented Foundry form: the "key" is the ingestion connection string, an endpoint identifier rather than a
-# credential; with local authentication disabled on Application Insights, ingestion still requires an Entra token.
+# Foundry reads and writes the project's traces with its own identity (Entra), as Application Insights accepts only
+# Entra-authenticated telemetry: the connection string goes in the metadata, no key
+# (https://learn.microsoft.com/azure/foundry/observability/how-to/trace-ingestion-entra-authentication).
 resource "azapi_resource" "appinsights_connection" {
-  type      = "Microsoft.CognitiveServices/accounts/projects/connections@${local.api_version}"
+  type      = "Microsoft.CognitiveServices/accounts/projects/connections@2026-11-01"
   name      = "appinsights"
   parent_id = azapi_resource.project.id
+  # The azapi provider's embedded schema doesn't list ProjectManagedIdentity yet (azapi 2.x, December 2026).
+  schema_validation_enabled = false
 
   body = {
     properties = {
       category = "AppInsights"
       target   = var.application_insights_id
-      authType = "ApiKey"
+      authType = "ProjectManagedIdentity"
       # The service stores false for this category regardless of the request (true would drift on every plan).
       isSharedToAll = false
-      credentials   = { key = var.application_insights_connection_string }
       metadata = {
-        ApiType    = "Azure"
-        ResourceId = var.application_insights_id
+        ApiType                             = "Azure"
+        ResourceId                          = var.application_insights_id
+        ApplicationInsightsConnectionString = var.application_insights_connection_string
       }
     }
   }
@@ -117,9 +120,10 @@ resource "azurerm_role_assignment" "project_foundry_user" {
   principal_type     = "ServicePrincipal"
 }
 
-# Lets the Foundry portal (tracing, evaluations) read the traces, including GenAI content.
+# Lets the Foundry portal (tracing, evaluations) read the traces, including GenAI content, and the project write its
+# own (the connection above).
 resource "azurerm_role_assignment" "project_traces" {
-  for_each             = toset(["Log Analytics Reader", "Privileged Monitoring Data Reader"])
+  for_each             = toset(["Log Analytics Reader", "Privileged Monitoring Data Reader", "Monitoring Metrics Publisher"])
   scope                = var.application_insights_id
   role_definition_name = each.value
   principal_id         = azapi_resource.project.output.identity.principalId

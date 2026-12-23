@@ -33,6 +33,10 @@ run "public" {
     error_message = "Keys are disabled."
   }
   assert {
+    condition     = azapi_resource.appinsights_connection.body.properties.authType == "ProjectManagedIdentity"
+    error_message = "The Application Insights connection uses the project's identity: the resource accepts only Entra-authenticated telemetry."
+  }
+  assert {
     condition     = endswith(azurerm_role_assignment.project_foundry_user.role_definition_id, "/roleDefinitions/53ca6127-db72-4b80-b1b0-d745d6d5456d")
     error_message = "The project's identity is Foundry User on the account, for scheduled evaluations."
   }

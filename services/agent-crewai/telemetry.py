@@ -24,9 +24,6 @@ CAPTURE_MESSAGE_CONTENT = os.environ.get("CAPTURE_MESSAGE_CONTENT", "true").lowe
 # The part type of a tool result in the invoke_agent output: the OpenTelemetry GenAI conventions name it
 # tool_call_response, Learn's trace-evaluation mapping tool_result. Experiment 05 compares the two.
 TOOL_RESULT_PART_TYPE = os.environ.get("TOOL_RESULT_PART_TYPE", "tool_call_response")
-# Experiment 03b: "openinference" lets OpenInference's CrewAI instrumentation make the tool spans instead of the
-# tool hooks below (docs/verification.md, V03.8).
-TOOL_SPANS = os.environ.get("TOOL_SPANS", "hooks")
 
 
 def configure() -> None:
@@ -53,12 +50,7 @@ def configure() -> None:
         enable_sensitive_data=CAPTURE_MESSAGE_CONTENT,
         instrumentation_options={"fastapi": {"enabled": False}, "openai": {"enabled": True}},
     )
-    if TOOL_SPANS == "openinference":
-        from openinference.instrumentation.crewai import CrewAIInstrumentor
-
-        CrewAIInstrumentor().instrument()
-    else:
-        trace_tool_calls()
+    trace_tool_calls()
 
 
 @contextmanager

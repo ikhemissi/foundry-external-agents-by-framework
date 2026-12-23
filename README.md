@@ -90,7 +90,7 @@ orders (order 42, reference `PELICAN-4410`).
 | | Agent Framework | LangGraph | CrewAI |
 |---|---|---|---|
 | What the agent needs for Foundry | Nothing: the agent ID comes from `Agent(id=…)` | One distro option (`agent_id`) | A span helper: agent and tool spans by hand (the distro doesn't cover CrewAI) |
-| Telemetry code | 25 lines | 25 lines | 95 lines |
+| Telemetry code | 25 lines | 25 lines | [95 lines](docs/crewai-telemetry.md) (OpenInference compared) |
 | Turns matched in Foundry | 25/25 | 25/25 | 25/25 |
 | Trace evaluation, 3 runs: intent · task adherence¹ · tool calls | 23–25/25 · 4–10/22 · 17–18/22 | 23–25/25 · 9–11/22–24 · 16/22–24 | 24–25/25 · 8–9/24 · 18–20/24 |
 | Conversations, 5: completion · tool use · coherence | 4/5 · 4/5 · 5/5 | 5/5 · 5/5 · 5/5 | 5/5 · 5/5 · 5/5 |

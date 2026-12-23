@@ -12,7 +12,7 @@
 
 </div>
 
-![Three agents built with Agent Framework, LangGraph and CrewAI run on your own compute and send OpenTelemetry spans with their agent ID to Application Insights; the Foundry project, where each agent is registered once under its agent ID, reads the spans to show every agent's traces in one place and to evaluate them on demand and every hour, with the Foundry model as judge](docs/overview.svg)
+![Three agents built with Agent Framework, LangGraph and CrewAI run on your own compute, call the tools of an orders MCP server next to them, and send OpenTelemetry spans with their agent ID to Application Insights; the Foundry project, where each agent is registered once under its agent ID, reads the spans to show every agent's traces in one place and to evaluate them on demand and every hour, with the Foundry model as judge](docs/overview.svg)
 
 ## What external agents are
 
